@@ -54,19 +54,26 @@ button.sec{background:var(--pr2);color:var(--pr)}button.dng{background:transpare
 .warn{background:#fff3d6;color:#7a4b00;border-radius:10px;padding:10px;margin-bottom:12px;font-size:.88rem}
 @media (prefers-color-scheme:dark){.warn{background:#3b2f10;color:#ffd98a}}
 #lock{position:fixed;inset:0;z-index:99;background:var(--hd);display:none;align-items:center;justify-content:center;padding:20px}
-.locked #lock{display:flex}.locked main,.locked nav,.locked header{display:none}
+.locked #lock{display:flex}.locked main,.locked nav,.locked header{display:none}.pubmode nav,.pubmode main{display:none}#pubwrap{display:none}.pubmode #pubwrap{display:block}body.locked #pubwrap{display:none!important}.pw{max-width:760px;margin:0 auto;padding:12px}
 .lbox{background:var(--card);border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center}
 .lbox input{margin-top:10px;text-align:center}.lbox a{display:inline-block;margin-top:14px;color:var(--pr);cursor:pointer}
+#shimg{width:100%;border-radius:10px;margin-top:10px;border:1px solid var(--bd)}
 </style>
 </head>
-<body class="locked">
+<body class="pubmode">
 <div id="lock"><div class="lbox"><div style="font-size:2.2rem">🔒</div><h2 id="lt"></h2><div id="ls" class="sub"></div>
 <input id="lp" type="password" autocomplete="off"><input id="lp2" type="password" autocomplete="off" class="hide">
-<button id="lg" style="width:100%;margin-top:12px"></button><div id="lm" class="msg"></div><a id="lf"></a></div></div>
+<button id="lg" style="width:100%;margin-top:12px"></button><div id="lm" class="msg"></div><a id="lf"></a><br><a id="lb">رجوع لقائمة اللاعبين</a></div></div>
 <header><h1>مركز شباب أبورقبة</h1><p>تسجيل اللاعبين – مواليد 2004 حتى 2017</p></header>
 <nav id="nav">
 <button data-t="reg" class="on">تسجيل</button><button data-t="lst">اللاعبين</button><button data-t="cats">الفئات</button><button data-t="trn">التمارين والحضور</button><button data-t="bk">النسخ الاحتياطي</button>
 </nav>
+<div id="pubwrap"><div class="pw">
+<div class="card"><h2>قائمة اللاعبين</h2><div id="pinfo" class="sub"></div>
+<div class="row"><input id="pq" placeholder="بحث بالاسم" style="flex:2 1 160px"><select id="pfc"></select></div>
+<div id="pcnt" class="sub"></div><div id="ppl"></div></div>
+<div style="text-align:center;margin:6px 0 20px"><a id="adm" class="sub" style="cursor:pointer;text-decoration:underline">دخول المدير</a></div>
+</div></div>
 <main>
 
 <section id="reg">
@@ -118,6 +125,12 @@ button.sec{background:var(--pr2);color:var(--pr)}button.dng{background:transpare
 <div class="row"><button id="aall" class="sec">الكل حاضر</button><button id="asave">حفظ الحضور</button></div>
 <div id="al"></div><div id="am" class="msg"></div></div>
 <div class="card"><h2>ملخص الحضور</h2><div id="rp"></div><div id="sm2"></div></div>
+<div class="card"><h2>مشاركة كصورة (واتساب)</h2>
+<p class="sub">يستخدم الفئة المختارة في أعلى الصفحة.</p>
+<select id="shk"><option value="s1">مواعيد التمرين – الفئة المختارة</option><option value="s2">مواعيد التمرين – كل الفئات</option><option value="p1">أسماء لاعبين الفئة المختارة</option></select>
+<button id="shgo" style="width:100%;margin-top:10px">إنشاء الصورة</button><div id="shm" class="msg"></div>
+<img id="shimg" class="hide" alt="">
+<div id="shbt" class="row hide"><button id="shsend">مشاركة (واتساب)</button><button id="shsave" class="sec">حفظ الصورة</button></div></div>
 </section>
 
 <section id="bk" class="hide">
@@ -131,6 +144,12 @@ button.sec{background:var(--pr2);color:var(--pr)}button.dng{background:transpare
 <div class="row"><button id="c1" class="sec">ملف اللاعبين (CSV)</button><button id="c2" class="sec">ملف الحضور (CSV)</button></div></div>
 <div class="card"><h2>حماية التطبيق</h2><p class="sub">التطبيق بيطلب كلمة السر عند الفتح، وبيتقفل تلقائيًا بعد 5 دقائق من عدم الاستخدام.</p>
 <div class="row"><button id="cpw" class="sec">تغيير كلمة السر</button><button id="lnow" class="sec">قفل الآن</button></div></div>
+<div class="card"><h2>نشر القائمة للجميع</h2>
+<p class="sub">ينشر الاسم والفئة والمركز فقط، بدون الرقم القومي أو الهاتف أو بيانات ولي الأمر. اضغط نشر بعد أي تغيير.</p>
+<div class="row"><button id="ppub">نشر الآن</button><button id="pdl" class="sec">تنزيل ملف players.json</button></div>
+<label>مفتاح GitHub للنشر المباشر (اختياري)</label><input id="tok" type="password" autocomplete="off" placeholder="الصق المفتاح هنا">
+<div class="row"><button id="tsave" class="sec">حفظ المفتاح</button><button id="tdel" class="sec">حذف المفتاح</button></div>
+<div id="pm2" class="msg"></div></div>
 <div class="card hide" id="inst"><h2>تثبيت التطبيق</h2><button id="ib">تثبيت على الشاشة الرئيسية</button></div>
 </section>
 
@@ -279,7 +298,7 @@ async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",enc.e
 async function checkPw(pw){const a=S.auth;if(!a)return false;return b64(await hashPw(pw,unb64(a.s)))===a.h}
 async function setPw(pw){const salt=crypto.getRandomValues(new Uint8Array(16));S.auth={s:b64(salt),h:b64(await hashPw(pw,salt))};save()}
 let mode="login",fails=0,until=0,lastAct=Date.now(),hid=0;
-const isLocked=()=>document.body.classList.contains("locked");
+const adminOpen=()=>!document.body.classList.contains("locked")&&!document.body.classList.contains("pubmode");
 function showLock(m){mode=m;document.body.classList.add("locked");$("lp").value="";$("lp2").value="";msg($("lm"),"");
  $("lp2").classList.toggle("hide",m==="login");
  $("lt").textContent=m==="setup"?"إنشاء كلمة سر للمدير":m==="change"?"تغيير كلمة السر":"دخول المدير";
@@ -287,9 +306,9 @@ function showLock(m){mode=m;document.body.classList.add("locked");$("lp").value=
  $("lp").placeholder=m==="setup"?"كلمة السر الجديدة":m==="change"?"كلمة السر الحالية":"كلمة السر";
  $("lp2").placeholder=m==="setup"?"أعد كتابة كلمة السر":"كلمة السر الجديدة";
  $("lg").textContent=m==="login"?"دخول":"حفظ";
- $("lf").textContent=m==="change"?"إلغاء":"نسيت كلمة السر؟";$("lf").classList.toggle("hide",m==="setup");
+ $("lf").textContent=m==="change"?"إلغاء":"نسيت كلمة السر؟";$("lf").classList.toggle("hide",m==="setup");$("lb").classList.toggle("hide",m==="change");
  setTimeout(()=>$("lp").focus(),50)}
-function unlock(t){document.body.classList.remove("locked");lastAct=Date.now();tab(t||"reg")}
+function unlock(t){document.body.classList.remove("locked","pubmode");lastAct=Date.now();tab(t||"reg")}
 $("lg").onclick=async()=>{const m=$("lm"),p=$("lp").value,p2=$("lp2").value;
  if(!window.crypto||!crypto.subtle)return msg(m,"المتصفح لا يدعم الحماية. افتح التطبيق من الرابط الآمن (https)","err");
  if(mode==="setup"){if(p.length<4)return msg(m,"كلمة السر 4 أحرف على الأقل","err");if(p!==p2)return msg(m,"كلمتا السر غير متطابقتين","err");await setPw(p);return unlock()}
@@ -301,11 +320,81 @@ $("lg").onclick=async()=>{const m=$("lm"),p=$("lp").value,p2=$("lp2").value;
 [$("lp"),$("lp2")].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")$("lg").click()}));
 $("lf").onclick=()=>{if(mode==="change")return unlock("bk");
  if(confirm("نسيت كلمة السر؟ الحل الوحيد هو مسح كل بيانات التطبيق من هذا الجهاز، ثم استرجاع نسخة احتياطية. هل تريد المتابعة؟")&&prompt("اكتب كلمة: حذف  للتأكيد")==="حذف"){localStorage.removeItem(K);location.reload()}};
-$("cpw").onclick=()=>showLock("change");$("lnow").onclick=()=>showLock("login");
+$("cpw").onclick=()=>showLock("change");$("lnow").onclick=()=>toPublic();
 ["click","keydown","touchstart"].forEach(e=>document.addEventListener(e,()=>{lastAct=Date.now()},true));
-setInterval(()=>{if(S.auth&&!isLocked()&&Date.now()-lastAct>5*60000)showLock("login")},15000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(S.auth&&hid&&Date.now()-hid>60000&&!isLocked())showLock("login")});
-showLock(S.auth?"login":"setup");
+setInterval(()=>{if(S.auth&&adminOpen()&&Date.now()-lastAct>5*60000)toPublic()},15000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(S.auth&&hid&&Date.now()-hid>60000&&adminOpen())toPublic()});
+let pubData=null;
+function toPublic(){document.body.classList.remove("locked");document.body.classList.add("pubmode");loadPub();window.scrollTo(0,0)}
+async function loadPub(){fillCatSel($("pfc"),true);
+ try{const r=await fetch("players.json",{cache:"no-cache"});if(!r.ok)throw 0;pubData=await r.json()}catch(e){}
+ drawPub()}
+function drawPub(){const box=$("ppl");box.textContent="";
+ if(!pubData||!Array.isArray(pubData.players)){$("pinfo").textContent="لم يتم نشر قائمة اللاعبين بعد.";$("pcnt").textContent="";return}
+ $("pinfo").textContent="آخر تحديث: "+new Date(pubData.updated).toLocaleDateString("ar-EG");
+ const q=$("pq").value.trim(),fc=$("pfc").value;
+ const L=pubData.players.filter(r=>(fc==="all"||catName(r.y)===fc)&&(!q||r.n.includes(q))).sort((a,b)=>a.n.localeCompare(b.n,"ar"));
+ $("pcnt").textContent="العدد: "+L.length+" من "+pubData.players.length;
+ L.forEach(r=>{const d=el("div");d.className="pl";d.appendChild(el("div",r.n)).className="n";const x=el("div",catName(r.y)+" · "+r.p);x.className="sub";d.appendChild(x);box.appendChild(d)})}
+$("pq").addEventListener("input",drawPub);$("pfc").addEventListener("change",drawPub);
+$("adm").onclick=()=>showLock(S.auth?"login":"setup");$("lb").onclick=toPublic;
+
+/* ---------- publish public list ---------- */
+const TK="abuRuqbaTok";
+const pubJSON=()=>JSON.stringify({updated:Date.now(),players:P().map(r=>({n:r.name,y:r.year,p:r.pos}))});
+const b64u=t=>{let bin="";enc.encode(t).forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)};
+$("pdl").onclick=()=>dl("players.json",new Blob([pubJSON()],{type:"application/json"}));
+$("tsave").onclick=()=>{const t=$("tok").value.trim();if(!t)return msg($("pm2"),"الصق المفتاح أولًا","err");try{localStorage.setItem(TK,t)}catch(e){}$("tok").value="";msg($("pm2"),"تم حفظ المفتاح على هذا الجهاز ✓","ok")};
+$("tdel").onclick=()=>{try{localStorage.removeItem(TK)}catch(e){}msg($("pm2"),"تم حذف المفتاح","ok")};
+$("ppub").onclick=async()=>{const m=$("pm2");let t="";try{t=localStorage.getItem(TK)||""}catch(e){}
+ if(!t)return msg(m,"احفظ مفتاح GitHub أولًا، أو استخدم تنزيل الملف ثم ارفعه يدويًا","err");
+ if(!location.hostname.endsWith("github.io"))return msg(m,"النشر المباشر يعمل فقط من رابط GitHub Pages","err");
+ const owner=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];if(!repo)return msg(m,"تعذر تحديد المستودع","err");
+ const u="https://api.github.com/repos/"+owner+"/"+repo+"/contents/players.json",h={Authorization:"Bearer "+t,Accept:"application/vnd.github+json"};
+ msg(m,"جاري النشر...");
+ try{let sha;const g=await fetch(u,{headers:h});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error(g.status);
+  const r=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify({message:"Update players list",content:b64u(pubJSON()),sha})});
+  if(!r.ok)throw new Error(r.status);msg(m,"تم النشر ✓ تظهر القائمة للجميع خلال دقيقة أو اتنين","ok")
+ }catch(e){msg(m,"فشل النشر ("+e.message+"). تأكد من المفتاح وصلاحياته","err")}};
+loadPub();
+
+/* ---------- share as image ---------- */
+const FF='"Segoe UI",Tahoma,Arial,sans-serif';
+const fmtT=t=>{const[h,m]=String(t).split(":").map(Number);return((h%12)||12)+":"+String(m).padStart(2,"0")+" "+(h>=12?"م":"ص")};
+const ydesc=n=>{const c=CATS.find(c=>c[0]===n);return c?"مواليد "+yrs(c):""};
+function fit(x,t,maxW,size,w){let z=size;do{x.font=w+" "+z+"px "+FF;z-=2}while(x.measureText(t).width>maxW&&z>16)}
+function newCv(H){const c=document.createElement("canvas");c.width=1080;c.height=H;const x=c.getContext("2d");x.fillStyle="#f7f9f7";x.fillRect(0,0,1080,H);x.direction="rtl";x.textAlign="right";x.textBaseline="alphabetic";return[c,x]}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);x.fill()}
+function hdr(x,t1,t2){x.fillStyle="#0f3d22";x.fillRect(0,0,1080,230);x.fillStyle="#fff";x.font="bold 56px "+FF;x.fillText("مركز شباب أبورقبة",1030,100);
+ x.fillStyle="#cfe3d5";fit(x,t1,960,36,"bold");x.fillText(t1,1030,158);if(t2){x.font="30px "+FF;x.fillText(t2,1030,205)}}
+function ftr(x,H){x.fillStyle="#7a8a7e";x.font="26px "+FF;x.textAlign="center";x.fillText("تاريخ الإصدار: "+new Date().toLocaleDateString("ar-EG"),540,H-34);x.textAlign="right"}
+function imgSched(cats){const bl=[];cats.forEach(c=>{const L=S.sched[c]||[];if(!L.length)return;bl.push({h:c});L.forEach(t=>bl.push({s:t}))});
+ if(!bl.length)return null;let H=260;bl.forEach(b=>H+=b.h?96:132);H+=110;
+ const[c,x]=newCv(H);hdr(x,"مواعيد التمرين",cats.length===1?cats[0]+" – "+ydesc(cats[0]):"جميع الفئات");let y=260;
+ bl.forEach(b=>{if(b.h){x.fillStyle="#16703a";x.font="bold 42px "+FF;x.fillText(b.h+"  ("+ydesc(b.h)+")",1040,y+62);x.fillRect(40,y+76,1000,4);y+=96}
+  else{const t=b.s;x.fillStyle="#fff";rr(x,40,y,1000,116,18);x.strokeStyle="#cfd9d1";x.lineWidth=2;x.stroke();
+   x.fillStyle="#17251b";const m=t.day+"   من "+fmtT(t.from)+" إلى "+fmtT(t.to);fit(x,m,940,38,"bold");x.fillText(m,1010,y+52);
+   x.fillStyle="#5b6a5f";const sb="المكان: "+t.place+(t.coach?"   ·   المدرب: "+t.coach:"");fit(x,sb,940,30,"normal");x.fillText(sb,1010,y+94);y+=132}});
+ ftr(x,H);return c}
+function imgPlayers(cat){const ps=roster(cat);if(!ps.length)return null;
+ const cols=ps.length>24?2:1,rows=Math.ceil(ps.length/cols),rh=66,H=270+rows*rh+120,sw=cols===2?500:1000;
+ const[c,x]=newCv(H);hdr(x,"قائمة اللاعبين – "+cat,ydesc(cat)+" · العدد "+ps.length);
+ ps.forEach((p,i)=>{const col=Math.floor(i/rows),row=i%rows,right=1040-col*520,y=270+row*rh;
+  if(row%2===0){x.fillStyle="#eaf1ec";x.fillRect(right-sw,y,sw,rh-6)}
+  x.fillStyle="#16703a";x.font="bold 30px "+FF;x.fillText(String(i+1),right-14,y+44);
+  x.fillStyle="#17251b";fit(x,p.name,cols===2?400:900,32,"normal");x.fillText(p.name,right-76,y+44)});
+ ftr(x,H);return c}
+let shBlob=null,shName="";
+$("shgo").onclick=async()=>{const k=$("shk").value,c=$("tc").value;let cv,nm;
+ if(k==="s1"){cv=imgSched([c]);nm="schedule"}else if(k==="s2"){cv=imgSched(CATS.map(a=>a[0]));nm="schedule-all"}else{cv=imgPlayers(c);nm="players"}
+ if(!cv)return msg($("shm"),k==="p1"?"لا يوجد لاعبين في هذه الفئة":"لا توجد مواعيد مسجلة. أضفها من «مواعيد التمرين» أولًا","err");
+ shBlob=await new Promise(r=>cv.toBlob(r,"image/png"));shName=nm+"-"+today()+".png";
+ const im=$("shimg");if(im.src&&im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(shBlob);
+ im.classList.remove("hide");$("shbt").classList.remove("hide");msg($("shm"),"تم إنشاء الصورة ✓ اضغط مشاركة لإرسالها على واتساب","ok")};
+$("shsend").onclick=async()=>{if(!shBlob)return;const f=new File([shBlob],shName,{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+ dl(shName,shBlob);msg($("shm"),"تم حفظ الصورة في التنزيلات. أرسلها من واتساب (إرفاق ← معرض الصور).","ok")};
+$("shsave").onclick=()=>{if(shBlob)dl(shName,shBlob)};
 
 /* ---------- install + offline ---------- */
 let dp=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").classList.remove("hide")});
