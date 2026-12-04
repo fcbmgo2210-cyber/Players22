@@ -1,0 +1,16 @@
+{
+ "name": "تسجيل لاعبين – مركز شباب أبورقبة",
+ "short_name": "لاعبين أبورقبة",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "dir": "rtl",
+ "lang": "ar",
+ "background_color": "#0f3d22",
+ "theme_color": "#0f3d22",
+ "icons": [
+  {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}
