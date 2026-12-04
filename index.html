@@ -53,9 +53,16 @@ button.sec{background:var(--pr2);color:var(--pr)}button.dng{background:transpare
 .low{color:var(--er);font-weight:700}
 .warn{background:#fff3d6;color:#7a4b00;border-radius:10px;padding:10px;margin-bottom:12px;font-size:.88rem}
 @media (prefers-color-scheme:dark){.warn{background:#3b2f10;color:#ffd98a}}
+#lock{position:fixed;inset:0;z-index:99;background:var(--hd);display:none;align-items:center;justify-content:center;padding:20px}
+.locked #lock{display:flex}.locked main,.locked nav,.locked header{display:none}
+.lbox{background:var(--card);border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center}
+.lbox input{margin-top:10px;text-align:center}.lbox a{display:inline-block;margin-top:14px;color:var(--pr);cursor:pointer}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="lock"><div class="lbox"><div style="font-size:2.2rem">🔒</div><h2 id="lt"></h2><div id="ls" class="sub"></div>
+<input id="lp" type="password" autocomplete="off"><input id="lp2" type="password" autocomplete="off" class="hide">
+<button id="lg" style="width:100%;margin-top:12px"></button><div id="lm" class="msg"></div><a id="lf"></a></div></div>
 <header><h1>مركز شباب أبورقبة</h1><p>تسجيل اللاعبين – مواليد 2004 حتى 2017</p></header>
 <nav id="nav">
 <button data-t="reg" class="on">تسجيل</button><button data-t="lst">اللاعبين</button><button data-t="cats">الفئات</button><button data-t="trn">التمارين والحضور</button><button data-t="bk">النسخ الاحتياطي</button>
@@ -122,6 +129,8 @@ button.sec{background:var(--pr2);color:var(--pr)}button.dng{background:transpare
 <div id="bm" class="msg"></div></div>
 <div class="card"><h2>تصدير إلى Excel</h2>
 <div class="row"><button id="c1" class="sec">ملف اللاعبين (CSV)</button><button id="c2" class="sec">ملف الحضور (CSV)</button></div></div>
+<div class="card"><h2>حماية التطبيق</h2><p class="sub">التطبيق بيطلب كلمة السر عند الفتح، وبيتقفل تلقائيًا بعد 5 دقائق من عدم الاستخدام.</p>
+<div class="row"><button id="cpw" class="sec">تغيير كلمة السر</button><button id="lnow" class="sec">قفل الآن</button></div></div>
 <div class="card hide" id="inst"><h2>تثبيت التطبيق</h2><button id="ib">تثبيت على الشاشة الرئيسية</button></div>
 </section>
 
@@ -245,7 +254,7 @@ function drawRep(){const c=$("tc").value,cs=catStats(c),box=$("rp");box.textCont
 /* ---------- backup / export ---------- */
 function dl(name,blob){const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 function drawBk(){$("lb").textContent=S.lastBackup?"آخر نسخة احتياطية: "+new Date(S.lastBackup).toLocaleDateString("ar-EG"):"لم تأخذ نسخة احتياطية بعد."}
-$("bkb").onclick=()=>{S.lastBackup=Date.now();save();dl("players-backup-"+today()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}));msg($("bm"),"تم حفظ النسخة في التنزيلات ✓ ابعتها لنفسك على واتساب.","ok");drawBk()};
+$("bkb").onclick=()=>{S.lastBackup=Date.now();save();dl("players-backup-"+today()+".json",new Blob([JSON.stringify(Object.assign({},S,{auth:undefined}))],{type:"application/json"}));msg($("bm"),"تم حفظ النسخة في التنزيلات ✓ ابعتها لنفسك على واتساب.","ok");drawBk()};
 $("rsb").onclick=()=>$("rsf").click();
 $("rsf").onchange=async()=>{const f=$("rsf").files[0];$("rsf").value="";if(!f)return;
  try{let x=JSON.parse(await f.text());if(Array.isArray(x))x={players:x};
@@ -262,6 +271,41 @@ $("c1").onclick=()=>csv("players-"+today()+".csv",["الاسم","الفئة","ا
 $("c2").onclick=()=>{const rows=[],M={p:"حاضر",a:"غائب",e:"غائب بعذر"};
  Object.keys(S.att).sort().forEach(k=>{const[c,d]=k.split("|");Object.entries(S.att[k]).forEach(([n,v])=>{const p=P().find(x=>x.nid===n);rows.push([d,c,p?p.name:n,M[v]])})});
  csv("attendance-"+today()+".csv",["التاريخ","الفئة","اللاعب","الحالة"],rows)};
+
+/* ---------- admin lock ---------- */
+const enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+ return crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},k,256)}
+async function checkPw(pw){const a=S.auth;if(!a)return false;return b64(await hashPw(pw,unb64(a.s)))===a.h}
+async function setPw(pw){const salt=crypto.getRandomValues(new Uint8Array(16));S.auth={s:b64(salt),h:b64(await hashPw(pw,salt))};save()}
+let mode="login",fails=0,until=0,lastAct=Date.now(),hid=0;
+const isLocked=()=>document.body.classList.contains("locked");
+function showLock(m){mode=m;document.body.classList.add("locked");$("lp").value="";$("lp2").value="";msg($("lm"),"");
+ $("lp2").classList.toggle("hide",m==="login");
+ $("lt").textContent=m==="setup"?"إنشاء كلمة سر للمدير":m==="change"?"تغيير كلمة السر":"دخول المدير";
+ $("ls").textContent=m==="setup"?"اختر كلمة سر (4 أحرف على الأقل). ستحتاجها كل مرة تفتح التطبيق.":m==="change"?"اكتب كلمة السر الحالية ثم الجديدة":"اكتب كلمة السر للدخول";
+ $("lp").placeholder=m==="setup"?"كلمة السر الجديدة":m==="change"?"كلمة السر الحالية":"كلمة السر";
+ $("lp2").placeholder=m==="setup"?"أعد كتابة كلمة السر":"كلمة السر الجديدة";
+ $("lg").textContent=m==="login"?"دخول":"حفظ";
+ $("lf").textContent=m==="change"?"إلغاء":"نسيت كلمة السر؟";$("lf").classList.toggle("hide",m==="setup");
+ setTimeout(()=>$("lp").focus(),50)}
+function unlock(t){document.body.classList.remove("locked");lastAct=Date.now();tab(t||"reg")}
+$("lg").onclick=async()=>{const m=$("lm"),p=$("lp").value,p2=$("lp2").value;
+ if(!window.crypto||!crypto.subtle)return msg(m,"المتصفح لا يدعم الحماية. افتح التطبيق من الرابط الآمن (https)","err");
+ if(mode==="setup"){if(p.length<4)return msg(m,"كلمة السر 4 أحرف على الأقل","err");if(p!==p2)return msg(m,"كلمتا السر غير متطابقتين","err");await setPw(p);return unlock()}
+ if(Date.now()<until)return msg(m,"محاولات كثيرة. انتظر "+Math.ceil((until-Date.now())/1000)+" ثانية","err");
+ if(!await checkPw(p)){if(++fails>=5){until=Date.now()+30000;fails=0}return msg(m,"كلمة السر غير صحيحة","err")}
+ fails=0;
+ if(mode==="change"){if(p2.length<4)return msg(m,"كلمة السر الجديدة 4 أحرف على الأقل","err");await setPw(p2);unlock("bk");return msg($("bm"),"تم تغيير كلمة السر ✓","ok")}
+ unlock()};
+[$("lp"),$("lp2")].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")$("lg").click()}));
+$("lf").onclick=()=>{if(mode==="change")return unlock("bk");
+ if(confirm("نسيت كلمة السر؟ الحل الوحيد هو مسح كل بيانات التطبيق من هذا الجهاز، ثم استرجاع نسخة احتياطية. هل تريد المتابعة؟")&&prompt("اكتب كلمة: حذف  للتأكيد")==="حذف"){localStorage.removeItem(K);location.reload()}};
+$("cpw").onclick=()=>showLock("change");$("lnow").onclick=()=>showLock("login");
+["click","keydown","touchstart"].forEach(e=>document.addEventListener(e,()=>{lastAct=Date.now()},true));
+setInterval(()=>{if(S.auth&&!isLocked()&&Date.now()-lastAct>5*60000)showLock("login")},15000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(S.auth&&hid&&Date.now()-hid>60000&&!isLocked())showLock("login")});
+showLock(S.auth?"login":"setup");
 
 /* ---------- install + offline ---------- */
 let dp=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").classList.remove("hide")});
