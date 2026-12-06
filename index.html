@@ -80,15 +80,15 @@ button.sec{background:var(--pr2);color:var(--pr)}button.dng{background:transpare
 <form id="f" class="card" onsubmit="return false">
 <h2 id="ftitle">تسجيل لاعب جديد</h2>
 <div class="grid">
-<div><label>اسم اللاعب (ثلاثي على الأقل)</label><input id="name" autocomplete="off"></div>
-<div><label>تاريخ الميلاد</label><input id="dob" type="date" min="2004-01-01" max="2017-12-31"><div id="cat" class="badge hide"></div></div>
-<div><label>الرقم القومي (14 رقم)</label><input id="nid" inputmode="numeric" maxlength="14"></div>
-<div><label>رقم الهاتف</label><input id="phone" type="tel" inputmode="tel"></div>
+<div><label>اسم اللاعب</label><input id="name" autocomplete="off"></div>
+<div><label>تاريخ الميلاد (يحدد الفئة تلقائيًا)</label><input id="dob" type="date" min="2004-01-01" max="2017-12-31"><div id="cat" class="badge hide"></div></div>
+<div><label>الرقم القومي (اختياري)</label><input id="nid" inputmode="numeric" maxlength="14"></div>
+<div><label>رقم الهاتف (اختياري)</label><input id="phone" type="tel" inputmode="tel"></div>
 <div><label>المركز المفضل</label><select id="pos"><option>حارس مرمى</option><option>مدافع</option><option>وسط</option><option>مهاجم</option><option>لا يوجد</option></select></div>
 </div>
-<div id="g" class="hide grid">
-<div><label>اسم ولي الأمر</label><input id="gname"></div>
-<div><label>هاتف ولي الأمر</label><input id="gphone" type="tel" inputmode="tel"></div>
+<div id="g" class="grid">
+<div><label>اسم ولي الأمر (اختياري)</label><input id="gname"></div>
+<div><label>هاتف ولي الأمر (اختياري)</label><input id="gphone" type="tel" inputmode="tel"></div>
 </div>
 <label>ملاحظات (حالة صحية، إلخ)</label><textarea id="note" rows="2"></textarea>
 <div class="row" style="margin-top:12px"><button id="go">تسجيل اللاعب</button><button id="cancel" type="button" class="sec hide">إلغاء التعديل</button></div>
@@ -168,6 +168,7 @@ let S={players:[],sched:{},att:{},lastBackup:0};
 try{const x=JSON.parse(localStorage.getItem(K)||"null");if(x&&Array.isArray(x.players))S=Object.assign(S,x)}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){alert("تعذر حفظ البيانات. خذ نسخة احتياطية الآن.");return false}}
 const P=()=>S.players;
+S.players.forEach(r=>{if(!r.id)r.id=r.nid||("p"+Math.random().toString(36).slice(2,9))});
 
 /* ---------- tabs ---------- */
 function tab(t){document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!==t));
@@ -178,25 +179,27 @@ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>tab(b.dataset.
 /* ---------- registration ---------- */
 let editing=null;
 $("dob").addEventListener("change",()=>{const v=$("dob").value,y=v?+v.slice(0,4):0;
- if(y>=2004&&y<=2017){$("cat").textContent="فئة "+catName(y)+" – مواليد "+y+" – السن "+age(v)+" سنة";$("cat").classList.remove("hide");$("g").classList.toggle("hide",age(v)>=18)}else $("cat").classList.add("hide")});
-function resetForm(){$("f").reset();editing=null;$("nid").readOnly=false;$("cat").classList.add("hide");$("g").classList.add("hide");
+ if(y>=2004&&y<=2017){$("cat").textContent="فئة "+catName(y)+" – مواليد "+y+" – السن "+age(v)+" سنة";$("cat").classList.remove("hide")}else $("cat").classList.add("hide")});
+function resetForm(){$("f").reset();editing=null;$("nid").readOnly=false;$("cat").classList.add("hide");
  $("go").textContent="تسجيل اللاعب";$("ftitle").textContent="تسجيل لاعب جديد";$("cancel").classList.add("hide")}
 $("cancel").onclick=()=>{resetForm();msg($("m"),"");tab("lst")};
 $("go").onclick=()=>{
  const name=$("name").value.trim(),dob=$("dob").value,nid=ar($("nid").value.trim()),phone=ar($("phone").value.trim());
- const y=dob?+dob.slice(0,4):0,minor=dob&&age(dob)<18,gn=$("gname").value.trim(),gp=ar($("gphone").value.trim()),m=$("m");
- if(name.split(/\s+/).length<3)return msg(m,"اكتب الاسم ثلاثي على الأقل","err");
- if(y<2004||y>2017)return msg(m,"تاريخ الميلاد لازم يكون بين 2004 و2017","err");
- if(!/^\d{14}$/.test(nid))return msg(m,"الرقم القومي لازم 14 رقم","err");
- if(!/^01\d{9}$/.test(phone))return msg(m,"رقم الهاتف غير صحيح (11 رقم يبدأ بـ 01)","err");
- if(minor&&(!gn||!/^01\d{9}$/.test(gp)))return msg(m,"بيانات ولي الأمر مطلوبة للأقل من 18 سنة","err");
- const rec={name,dob,year:y,nid,phone,pos:$("pos").value,gname:minor?gn:"",gphone:minor?gp:"",note:$("note").value.trim(),at:Date.now()};
- if(editing){const i=P().findIndex(r=>r.nid===editing);if(i<0)return msg(m,"اللاعب غير موجود","err");rec.at=P()[i].at;P()[i]=rec}
- else{if(P().some(r=>r.nid===nid))return msg(m,"هذا الرقم القومي مسجل من قبل","err");P().push(rec)}
+ const y=dob?+dob.slice(0,4):0,gn=$("gname").value.trim(),gp=ar($("gphone").value.trim()),m=$("m");
+ if(name.length<2)return msg(m,"اكتب اسم اللاعب","err");
+ if(!dob||y<2004||y>2017)return msg(m,"تاريخ الميلاد مطلوب لتحديد الفئة (بين 2004 و2017)","err");
+ if(nid&&!/^\d{14}$/.test(nid))return msg(m,"الرقم القومي لازم 14 رقم، أو اتركه فارغًا","err");
+ if(phone&&!/^01\d{9}$/.test(phone))return msg(m,"رقم الهاتف غير صحيح (11 رقم يبدأ بـ 01)، أو اتركه فارغًا","err");
+ if(gp&&!/^01\d{9}$/.test(gp))return msg(m,"هاتف ولي الأمر غير صحيح، أو اتركه فارغًا","err");
+ const self=editing?P().find(r=>r.id===editing):null;
+ if(nid&&P().some(r=>r.nid===nid&&r!==self))return msg(m,"هذا الرقم القومي مسجل من قبل","err");
+ if(P().some(r=>r!==self&&r.name===name&&r.dob===dob))return msg(m,"لاعب بنفس الاسم وتاريخ الميلاد مسجل بالفعل","err");
+ const rec={id:self?self.id:(nid||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,dob,year:y,nid,phone,pos:$("pos").value,gname:gn,gphone:gp,note:$("note").value.trim(),at:self?self.at:Date.now()};
+ if(editing){const i=P().findIndex(r=>r.id===editing);if(i<0)return msg(m,"اللاعب غير موجود","err");P()[i]=rec}else P().push(rec);
  if(!save())return;
- const was=editing;resetForm();msg(m,was?"تم حفظ التعديل ✓":"تم تسجيل اللاعب ✓","ok");if(was)tab("lst")};
-function startEdit(r){editing=r.nid;["name","dob","phone","pos","gname","gphone","note"].forEach(k=>$(k).value=r[k]||"");
- $("nid").value=r.nid;$("nid").readOnly=true;$("dob").dispatchEvent(new Event("change"));
+ const was=editing,cn=catName(y);resetForm();msg(m,(was?"تم حفظ التعديل ✓ ":"تم تسجيل "+name+" ✓ ")+"— فئة "+cn+" (تلقائيًا)","ok");if(was)tab("lst")};
+function startEdit(r){editing=r.id;["name","dob","phone","pos","gname","gphone","note"].forEach(k=>$(k).value=r[k]||"");
+ $("nid").value=r.nid||"";$("nid").readOnly=false;$("dob").dispatchEvent(new Event("change"));
  $("go").textContent="حفظ التعديل";$("ftitle").textContent="تعديل بيانات لاعب";$("cancel").classList.remove("hide");msg($("m"),"");tab("reg")}
 
 /* ---------- list + stats ---------- */
@@ -213,22 +216,28 @@ function drawList(){fillCatSel($("fc"),true);const list=vis();stats();
  $("bkwarn").classList.toggle("hide",!(P().length&&(Date.now()-S.lastBackup>14*864e5)));
  $("cnt").textContent="العدد: "+list.length+" من "+P().length;$("empty").classList.toggle("hide",list.length>0);
  const box=$("pls");box.textContent="";
- list.forEach(r=>{const d=el("div");d.className="pl";d.appendChild(el("div",r.name)).className="n";
-  const s=el("div",catName(r.year)+" · "+age(r.dob)+" سنة · "+r.pos);s.className="sub";d.appendChild(s);
-  const l=el("div");const a=el("a",r.phone);a.href="tel:"+r.phone;l.appendChild(a);
-  if(r.gname){l.append(" · ولي الأمر: "+r.gname+" ");const g=el("a",r.gphone);g.href="tel:"+r.gphone;l.appendChild(g)}d.appendChild(l);
+ const card=r=>{const d=el("div");d.className="pl";d.appendChild(el("div",r.name)).className="n";
+  const sb=el("div",catName(r.year)+" · "+age(r.dob)+" سنة · "+r.pos);sb.className="sub";d.appendChild(sb);
+  const l=el("div");
+  if(r.phone){const a=el("a",r.phone);a.href="tel:"+r.phone;l.appendChild(a)}
+  if(r.gname||r.gphone){l.append((r.phone?" · ":"")+"ولي الأمر: "+(r.gname||"")+" ");if(r.gphone){const g=el("a",r.gphone);g.href="tel:"+r.gphone;l.appendChild(g)}}
+  if(l.childNodes.length)d.appendChild(l);
   if(r.note){const n=el("div","ملاحظات: "+r.note);n.className="sub";d.appendChild(n)}
   const ac=el("div");ac.className="acts";const e=el("button","تعديل");e.className="sec";e.onclick=()=>startEdit(r);
   const x=el("button","حذف");x.className="dng";x.onclick=()=>{if(confirm("حذف اللاعب "+r.name+"؟ سيتم حذف سجل حضوره أيضًا.")){
-   S.players=P().filter(p=>p.nid!==r.nid);Object.values(S.att).forEach(o=>delete o[r.nid]);save();drawList()}};
-  ac.append(e,x);d.appendChild(ac);box.appendChild(d)})}
+   S.players=P().filter(p=>p.id!==r.id);Object.values(S.att).forEach(o=>delete o[r.id]);save();drawList()}};
+  ac.append(e,x);d.appendChild(ac);return d};
+ const byName=(a,b)=>a.name.localeCompare(b.name,"ar");
+ if($("fc").value==="all"){CATS.forEach(c=>{const g=list.filter(r=>r.year>=c[1]&&r.year<=c[2]).sort(byName);if(!g.length)return;
+   const h=el("div",c[0]+" ("+yrs(c)+") – "+g.length);h.className="st-t";h.style.color="var(--pr)";box.appendChild(h);g.forEach(r=>box.appendChild(card(r)))})}
+ else list.sort(byName).forEach(r=>box.appendChild(card(r)))}
 $("q").addEventListener("input",drawList);$("fc").addEventListener("change",drawList);
 
 /* ---------- attendance helpers ---------- */
 const sessions=c=>Object.keys(S.att).filter(k=>k.startsWith(c+"|")).sort();
 const roster=c=>P().filter(r=>catName(r.year)===c).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-function catStats(c){const ss=sessions(c),ps=roster(c);let pres=0,tot=0;const per={};ps.forEach(p=>per[p.nid]={p:0,a:0,e:0,t:0});
- ss.forEach(k=>{const o=S.att[k];ps.forEach(p=>{const v=o[p.nid];if(!v)return;per[p.nid][v]++;per[p.nid].t++;tot++;if(v==="p")pres++})});
+function catStats(c){const ss=sessions(c),ps=roster(c);let pres=0,tot=0;const per={};ps.forEach(p=>per[p.id]={p:0,a:0,e:0,t:0});
+ ss.forEach(k=>{const o=S.att[k];ps.forEach(p=>{const v=o[p.id];if(!v)return;per[p.id][v]++;per[p.id].t++;tot++;if(v==="p")pres++})});
  return{ss,ps,per,avg:tot?Math.round(pres/tot*100):null}}
 
 /* ---------- categories gateway ---------- */
@@ -255,19 +264,19 @@ function loadAtt(){const c=$("tc").value,d=$("ad").value;tmp=Object.assign({},(S
 function drawAtt(){const c=$("tc").value,box=$("al");box.textContent="";const ps=roster(c);
  if(!ps.length){const e=el("div","لا يوجد لاعبين في هذه الفئة.");e.className="sub";box.appendChild(e);return}
  ps.forEach(p=>{const r=el("div");r.className="ar";r.appendChild(el("span",p.name));const sg=el("div");sg.className="seg";
-  [["p","حاضر"],["a","غائب"],["e","بعذر"]].forEach(([k,t])=>{const b=el("button",t);b.className=k+(tmp[p.nid]===k?" on":"");
-   b.onclick=()=>{tmp[p.nid]=tmp[p.nid]===k?undefined:k;if(!tmp[p.nid])delete tmp[p.nid];drawAtt()};sg.appendChild(b)});
+  [["p","حاضر"],["a","غائب"],["e","بعذر"]].forEach(([k,t])=>{const b=el("button",t);b.className=k+(tmp[p.id]===k?" on":"");
+   b.onclick=()=>{tmp[p.id]=tmp[p.id]===k?undefined:k;if(!tmp[p.id])delete tmp[p.id];drawAtt()};sg.appendChild(b)});
   r.appendChild(sg);box.appendChild(r)})}
-$("aall").onclick=()=>{roster($("tc").value).forEach(p=>tmp[p.nid]="p");drawAtt()};
+$("aall").onclick=()=>{roster($("tc").value).forEach(p=>tmp[p.id]="p");drawAtt()};
 $("asave").onclick=()=>{const c=$("tc").value,d=$("ad").value;if(!d)return msg($("am"),"اختر التاريخ","err");
  if(!Object.keys(tmp).length)return msg($("am"),"لم تسجل حضور أي لاعب","err");
  S.att[c+"|"+d]=Object.assign({},tmp);if(save()){msg($("am"),"تم حفظ حضور "+d+" ✓","ok");drawRep()}};
 function drawRep(){const c=$("tc").value,cs=catStats(c),box=$("rp");box.textContent="";$("sm2").textContent="";
  if(!cs.ss.length){const e=el("div","لا توجد تمارين مسجلة لهذه الفئة بعد.");e.className="sub";box.appendChild(e);return}
  const kp=el("div");kp.className="kp";[["التمارين",cs.ss.length],["متوسط الحضور",cs.avg+"%"],["اللاعبين",cs.ps.length]].forEach(([a,b])=>{const d=el("div",a);d.prepend(el("b",b));kp.appendChild(d)});box.appendChild(kp);
- const top=cs.ps.filter(p=>cs.per[p.nid].t).sort((a,b)=>cs.per[b.nid].a-cs.per[a.nid].a).slice(0,3).filter(p=>cs.per[p.nid].a>0);
- if(top.length){const t=el("div","الأكثر غيابًا: "+top.map(p=>p.name+" ("+cs.per[p.nid].a+")").join("، "));t.className="sub";box.appendChild(t)}
- cs.ps.forEach(p=>{const o=cs.per[p.nid],pc=o.t?Math.round(o.p/o.t*100):null,r=el("div");r.className="ar";r.appendChild(el("span",p.name));
+ const top=cs.ps.filter(p=>cs.per[p.id].t).sort((a,b)=>cs.per[b.id].a-cs.per[a.id].a).slice(0,3).filter(p=>cs.per[p.id].a>0);
+ if(top.length){const t=el("div","الأكثر غيابًا: "+top.map(p=>p.name+" ("+cs.per[p.id].a+")").join("، "));t.className="sub";box.appendChild(t)}
+ cs.ps.forEach(p=>{const o=cs.per[p.id],pc=o.t?Math.round(o.p/o.t*100):null,r=el("div");r.className="ar";r.appendChild(el("span",p.name));
   const v=el("span",o.t?"حضر "+o.p+" · غاب "+o.a+" · بعذر "+o.e+" — "+pc+"%":"لا يوجد تسجيل");if(pc!==null&&pc<60)v.className="low";else v.className="sub";r.appendChild(v);box.appendChild(r)})}
 
 /* ---------- backup / export ---------- */
@@ -277,9 +286,10 @@ $("bkb").onclick=()=>{S.lastBackup=Date.now();save();dl("players-backup-"+today(
 $("rsb").onclick=()=>$("rsf").click();
 $("rsf").onchange=async()=>{const f=$("rsf").files[0];$("rsf").value="";if(!f)return;
  try{let x=JSON.parse(await f.text());if(Array.isArray(x))x={players:x};
-  if(!x||!Array.isArray(x.players)||x.players.some(r=>!r||!r.nid||!r.name))throw 0;
+  if(!x||!Array.isArray(x.players)||x.players.some(r=>!r||!r.name))throw 0;
+  x.players.forEach(r=>{if(!r.id)r.id=r.nid||("p"+Math.random().toString(36).slice(2,9))});
   if(!confirm("استرجاع "+x.players.length+" لاعب؟ المسجلين بنفس الرقم القومي هيتحدّثوا، وباقي بياناتك الحالية هتفضل."))return;
-  const mp=new Map(P().map(r=>[r.nid,r]));x.players.forEach(r=>mp.set(r.nid,r));S.players=[...mp.values()];
+  const mp=new Map(P().map(r=>[r.id,r]));x.players.forEach(r=>mp.set(r.id,r));S.players=[...mp.values()];
   Object.entries(x.sched||{}).forEach(([c,l])=>S.sched[c]=l);Object.entries(x.att||{}).forEach(([k,o])=>S.att[k]=Object.assign({},S.att[k],o));
   if(save()){msg($("bm"),"تم الاسترجاع ✓ (عدد اللاعبين الآن "+P().length+")","ok")}
  }catch(e){msg($("bm"),"الملف غير صالح. اختر ملف نسخة احتياطية (.json) محفوظ من التطبيق","err")}};
@@ -288,7 +298,7 @@ const csv=(n,h,rows)=>dl(n,new Blob(["\ufeff"+[h.map(q).join(",")].concat(rows.m
 $("c1").onclick=()=>csv("players-"+today()+".csv",["الاسم","الفئة","الميلاد","سنة الميلاد","الرقم القومي","الهاتف","المركز","ولي الأمر","هاتف ولي الأمر","ملاحظات"],
  P().map(r=>[r.name,catName(r.year),r.dob,r.year,r.nid,r.phone,r.pos,r.gname,r.gphone,r.note]));
 $("c2").onclick=()=>{const rows=[],M={p:"حاضر",a:"غائب",e:"غائب بعذر"};
- Object.keys(S.att).sort().forEach(k=>{const[c,d]=k.split("|");Object.entries(S.att[k]).forEach(([n,v])=>{const p=P().find(x=>x.nid===n);rows.push([d,c,p?p.name:n,M[v]])})});
+ Object.keys(S.att).sort().forEach(k=>{const[c,d]=k.split("|");Object.entries(S.att[k]).forEach(([n,v])=>{const p=P().find(x=>x.id===n);rows.push([d,c,p?p.name:n,M[v]])})});
  csv("attendance-"+today()+".csv",["التاريخ","الفئة","اللاعب","الحالة"],rows)};
 
 /* ---------- admin lock ---------- */
